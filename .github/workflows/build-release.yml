@@ -93,7 +93,7 @@ jobs:
           TMC3DS_VERSION="${{ steps.vars.outputs.version }}" TMC3DS_DEBUG_TOOLS=$DEBUG TMC3DS_CHANNEL=$CH \
             TMC3DS_JOBS=$(nproc) ./platform/3ds/build.sh
           V="${{ steps.vars.outputs.version }}"
-          test -f "build-3ds/game/tmc-3ds-v${V}.cia"
+          test -f "build-3ds/game/TMC-Princess-Amelia.v${V}.cia"
 
       - name: Generate release notes and QR code
         run: |
@@ -133,7 +133,7 @@ jobs:
             fi
             echo "## Downloads"
             echo
-            echo "- [tmc-3ds-v${V}.cia](${BASE}/tmc-3ds-v${V}.cia) (install with FBI)"
+            echo "- [TMC-Princess-Amelia.v${V}.cia](${BASE}/TMC-Princess-Amelia.v${V}.cia) (install with FBI)"
             echo
             echo "Based on [EstebanPdN/zelda-tmc-3ds](https://github.com/EstebanPdN/zelda-tmc-3ds) $(tr -d '\r\n' < platform/3ds/upstream_version.txt)."
             echo "The ROM is not included: put your own USA or European ROM in"
@@ -145,17 +145,17 @@ jobs:
           } > release_notes.md
 
           apt-get update -qq && apt-get install -y -qq qrencode > /dev/null
-          qrencode -s 10 -o "QR-${TAG}.png" "${BASE}/tmc-3ds-v${V}.cia"
+          qrencode -s 10 -o "QR-${TAG}.png" "${BASE}/TMC-Princess-Amelia.v${V}.cia"
 
           # CIA only: the 3DSX does not get enough memory from the Homebrew
           # Launcher to run the game (owner, 2026-10-11).
-          cp "build-3ds/game/tmc-3ds-v${V}.cia" .
+          cp "build-3ds/game/TMC-Princess-Amelia.v${V}.cia" .
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: tmc-3ds-build
-          path: tmc-3ds-v*.cia
+          path: TMC-Princess-Amelia.v*.cia
 
       - name: Create / update GitHub Release
         uses: softprops/action-gh-release@v2

@@ -46,13 +46,13 @@ jobs:
           VERSION="$(sh platform/3ds/tools/version.sh)"
           test ! -f baserom.gba
           ! git ls-files | grep -Ei '(^|/)([^/]*\.gba|[^/]*\.sav|[^/]*\.ppu1|tmc3ds\.log|bugreport_.*)(/|$)'
-          test -s "build-3ds/game/Princess-Amelia-TMC-v${VERSION}.cia"
-          sha256sum "build-3ds/game/Princess-Amelia-TMC-v${VERSION}.cia"
+          test -s "build-3ds/game/TMC-Princess-Amelia.v${VERSION}.cia"
+          sha256sum "build-3ds/game/TMC-Princess-Amelia.v${VERSION}.cia"
 
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Princess-Amelia-TMC-CIA
+          name: TMC-Princess-Amelia-CIA
           if-no-files-found: error
           path: |
-            build-3ds/game/Princess-Amelia-TMC-v*.cia
+            build-3ds/game/TMC-Princess-Amelia.v*.cia

@@ -112,7 +112,7 @@ fi
 IFS=. read -r V_MAJOR V_MINOR V_MICRO <<< "$(printf '%s' "${VERSION}" | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+).*/\1.\2.\3/')"
 (
 cd "${ROOT}"
-"${MAKEROM}" -f cia -o "${BUILD}/Princess-Amelia-TMC-v${VERSION}.cia" \
+"${MAKEROM}" -f cia -o "${BUILD}/TMC-Princess-Amelia.v${VERSION}.cia" \
   -DAPP_ROMFS="${BUILD#"${ROOT}/"}/romfs" \
   -rsf "${ROOT}/platform/3ds/cia/tmc3ds.rsf" -target t -exefslogo \
   -major "${V_MAJOR:-0}" -minor "${V_MINOR:-0}" -micro "${V_MICRO:-0}" \
@@ -121,4 +121,4 @@ cd "${ROOT}"
 )
 
 printf 'Ready:\n  %s\n  %s\n' \
-  "${BUILD}/tmc-3ds-v${VERSION}.3dsx" "${BUILD}/Princess-Amelia-TMC-v${VERSION}.cia"
+  "${BUILD}/tmc-3ds-v${VERSION}.3dsx" "${BUILD}/TMC-Princess-Amelia.v${VERSION}.cia"
