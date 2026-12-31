@@ -340,7 +340,7 @@ ctr_generate_smdh(
     OUTPUT "${TMC_SMDH}"
     NAME "The Minish Cap - Princess Amelia Edition"
     DESCRIPTION "The Minish Cap - Princess Amelia Edition"
-    AUTHOR "Tinaut1986 (based on Esteban PDN / Project Picori)"
+    AUTHOR "Princess Amelia Edition"
     ICON "${CMAKE_CURRENT_LIST_DIR}/assets/icon-48.png"
 )
 

@@ -98,7 +98,7 @@ fi
 "${BANNERTOOL}" makesmdh \
   -s "The Minish Cap - Princess Amelia Edition" \
   -l "The Minish Cap - Princess Amelia Edition" \
-  -p "Tinaut1986 (based on Esteban PDN / Project Picori)" \
+  -p "Princess Amelia Edition" \
   -i "${ROOT}/platform/3ds/assets/icon-48.png" \
   -f visible,allow3d,extendedbanner,nosavebackups \
   -o "${BUILD}/tmc-3ds.icn"

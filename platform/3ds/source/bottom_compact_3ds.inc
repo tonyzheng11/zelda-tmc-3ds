@@ -1117,10 +1117,8 @@ static void Compact_ToggleTabsBottom(void) {
     Port_SecondScreen_3DS_SetUiTabsBottom(!sCcTabsBottom);
 }
 
-/* Whose port this is and where it comes from: copies are passed on without either. Shown at the title screen and the
- * file select (Compact_PaintNoGame) and at the end of OPTIONS. */
-static const char kCreditLine[] = "PRINCESS AMELIA - TMC";
-static const char kCreditUrl[] = "BASED ON TINAUT1986";
+/* Edition branding; original contributors remain credited in the repository. */
+static const char kEditionLabel[] = "PRINCESS AMELIA EDITION";
 
 /* ---- OPTIONS ---- */
 
@@ -1234,7 +1232,7 @@ static void COptTitle(const SSurf* s, int32_t y, const char* title) {
 enum {
     OPT_TITLE_H = 12,
     OPT_ROW_H = CC_CELL_H + CC_GAP,
-    OPT_FOOTER_H = 4 * 10 + 6,
+    OPT_FOOTER_H = 2 * 10 + 6,
     /* top margin + 4 group titles + 7 rows of cells + the footer + bottom margin */
     OPT_TOTAL_H = 2 + 4 * OPT_TITLE_H + 7 * OPT_ROW_H + OPT_FOOTER_H + CC_MARGIN,
 };
@@ -1316,16 +1314,12 @@ static void Compact_PaintOptions(const SSurf* s, TargetList* tl) {
     WebGuide_Address(sWebGuidePainted, sizeof(sWebGuidePainted));
     y += OPT_ROW_H;
 
-    /* Footer: who we are and what we are built on. */
+    /* Footer: edition and version. */
     char line[64];
     y += 2;
-    CTextCentered(t, t->w / 2, y, CC_TEXT, kCreditLine);
-    CTextCentered(t, t->w / 2, y + 10, CC_DIM, kCreditUrl);
-    snprintf(line, sizeof(line), "V%s", TMC_PORT_VERSION_LABEL);
-    CTextCentered(t, t->w / 2, y + 20, CC_TEXT, line);
-    snprintf(line, sizeof(line), "BASED ON ESTEBANPDN %s%s", TMC_UPSTREAM_VERSION,
-             TMC3DS_DEBUG_TOOLS ? "  - DEBUG BUILD" : "");
-    CTextCentered(t, t->w / 2, y + 30, TMC3DS_DEBUG_TOOLS ? CC_WARN : CC_FAINT, line);
+    CTextCentered(t, t->w / 2, y, CC_TEXT, kEditionLabel);
+    snprintf(line, sizeof(line), "V%s%s", TMC_PORT_VERSION_LABEL, TMC3DS_DEBUG_TOOLS ? "  - DEBUG BUILD" : "");
+    CTextCentered(t, t->w / 2, y + 10, TMC3DS_DEBUG_TOOLS ? CC_WARN : CC_DIM, line);
 
     CScrollBar(&v, top, sOptScroll, maxScroll, OPT_TOTAL_H);
     CScrollTargets(tl, firstTarget, top, bottom);
@@ -2106,8 +2100,7 @@ static void Compact_PaintNoGame(const SSurf* s) {
     const int32_t y = (top + bottom) / 2 - kUiGlyphH;
     CTextCentered(s, s->w / 2, y, CC_TEXT, "AVAILABLE ONCE A GAME IS LOADED");
     CTextCentered(s, s->w / 2, y + kUiGlyphH + 6, CC_DIM, "OPTIONS AND DEBUG WORK NOW");
-    CTextCentered(s, s->w / 2, bottom - 26, CC_TEXT, kCreditLine);
-    CTextCentered(s, s->w / 2, bottom - 15, CC_DIM, kCreditUrl);
+    CTextCentered(s, s->w / 2, bottom - 15, CC_TEXT, kEditionLabel);
 }
 
 /* ---- DEBUG (debug-tools builds) ---- */
