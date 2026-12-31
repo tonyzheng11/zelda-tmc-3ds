@@ -265,7 +265,7 @@ int Port_SecondScreen_3DS_NeedsPeriodicRefresh(const SecondScreenSnapshot* snap,
 
     /* Without a game the MAP, ITEMS and QUEST tabs are a still notice. */
     if (tab == SS_TAB_STATES) return Compact_StatesNeedsPaint();
-    if (tab == SS_TAB_RETRO) return Compact_RetroAchNeedsPaint();
+    if (tab == SS_TAB_ASSIST) return false; /* taps request a redraw */
     if (!snap->inGame && tab != SS_TAB_SETTINGS && tab != SS_TAB_DEBUG) return 0;
 
     if (tab == SS_TAB_MAP) {
