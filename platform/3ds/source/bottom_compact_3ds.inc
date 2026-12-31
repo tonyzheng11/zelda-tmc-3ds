@@ -3303,7 +3303,7 @@ static void Compact_PaintAssist(const SSurf* s, TargetList* tl) {
     CBackdrop(s, 0, top, s->w, bottom);
     CTextCentered(s, s->w / 2, top + 8, CC_ACCENT, "PRINCESS AMELIA - ASSIST");
     static const char* const labels[] = { "INFINITE FAIRY", "BOMBS +1 / 10S", "ARROWS +1 / 10S",
-                                         "TIMED EVENTS X2", "ROLL +33%" };
+                                         "TIMED EVENTS X2", "ROLL +25%" };
     const bool enabled[] = { Port_Config_GetAssistFairy(), Port_Config_GetAssistBombs(), Port_Config_GetAssistArrows(), Port_Config_GetAssistTimed(), Port_Config_GetAssistRoll() };
     for (int i = 0; i < 5; ++i) {
         int32_t x, w;

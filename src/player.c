@@ -2204,12 +2204,10 @@ static void PlayerRollInit(PlayerEntity* this) {
 
 static void PlayerRollUpdate(PlayerEntity* this) {
     u32 rollSpeed = kWalkSpeedRolling;
-    bool32 advanceRoll = TRUE;
 #ifdef TMC_3DS
-    // Keep collision and movement at full tick rate; extend only roll animation timing.
+    // Keep the original roll duration; 25% more speed targets 25% more distance.
     if (Port_Config_GetAssistRoll()) {
-        rollSpeed = rollSpeed * 4 / 3;
-        advanceRoll = (gRoomTransition.frameCount & 3) != 0;
+        rollSpeed = rollSpeed * 5 / 4;
     }
 #endif
     if (((gPlayerState.flags & (PL_ROLLING | PL_MOLDWORM_CAPTURED)) != PL_ROLLING) ||
@@ -2262,8 +2260,7 @@ static void PlayerRollUpdate(PlayerEntity* this) {
                 }
                 break;
             case 1:
-                if (advanceRoll)
-                    super->speed += rollSpeed / 16;
+                super->speed += rollSpeed / 16;
                 break;
             case 2:
                 super->speed = (rollSpeed * 3 / 2);
@@ -2288,8 +2285,7 @@ static void PlayerRollUpdate(PlayerEntity* this) {
     if (super->frame & ANIM_DONE) {
         gPlayerState.flags &= ~(PL_MOLDWORM_RELEASED | PL_ROLLING);
     }
-    if (advanceRoll)
-        UpdateAnimationSingleFrame(super);
+    UpdateAnimationSingleFrame(super);
 }
 
 static void PlayerWaitForScroll(PlayerEntity* this) {
