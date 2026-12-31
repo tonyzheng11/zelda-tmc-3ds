@@ -338,8 +338,8 @@ configure_file("${CMAKE_CURRENT_LIST_DIR}/romfs/gba-look-frame.lz4"
 set(TMC_SMDH "${CMAKE_CURRENT_BINARY_DIR}/tmc-3ds.smdh")
 ctr_generate_smdh(
     OUTPUT "${TMC_SMDH}"
-    NAME "Minish Cap 3DS v${TMC_3DS_VERSION_LABEL}"
-    DESCRIPTION "Native Nintendo 3DS port"
+    NAME "The Minish Cap - Princess Amelia Edition"
+    DESCRIPTION "The Minish Cap - Princess Amelia Edition"
     AUTHOR "Tinaut1986 (based on Esteban PDN / Project Picori)"
     ICON "${CMAKE_CURRENT_LIST_DIR}/assets/icon-48.png"
 )
