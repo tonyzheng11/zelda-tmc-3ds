@@ -176,6 +176,7 @@ enum {
     SS_SETTINGS_RANDOMIZER,
 #ifdef TMC_3DS
     SS_SETTINGS_UPDATE,
+    SS_SETTINGS_ASSIST,
 #endif
 };
 
@@ -201,6 +202,10 @@ enum {
 #ifdef TMC_3DS
     SS_SET_ASPECT_RATIO,
     SS_SET_DISPLAY_STYLE,
+    SS_SET_ASSIST_FAIRY,
+    SS_SET_ASSIST_BOMBS,
+    SS_SET_ASSIST_ARROWS,
+    SS_SET_ASSIST_TIMED,
 #endif
     SS_SET_COUNT
 };
@@ -1891,7 +1896,7 @@ static const char* const kSettingLabels[SS_SET_COUNT] = {
     "MASTER VOLUME",  "AUTOSAVE",      "COLOR CORRECTION", "SHOW FPS",       "HOLD TO ADVANCE TEXT", "RANDOMIZER",
     "PANEL BACKDROP", "SWAP SCREENS",
 #ifdef TMC_3DS
-    "ASPECT RATIO",   "DISPLAY STYLE",
+    "ASPECT RATIO",   "DISPLAY STYLE", "FAIRY REVIVE",     "BOMBS 10S",      "ARROWS 10S",          "DOUBLE TIME",
 #endif
 };
 
@@ -1974,6 +1979,11 @@ static int SettingsPageRows(int page, uint8_t* out) {
 #ifdef TMC_3DS
     else if (page == SS_SETTINGS_RANDOMIZER) {
         out[n++] = SS_SET_RANDOMIZER;
+    } else if (page == SS_SETTINGS_ASSIST) {
+        out[n++] = SS_SET_ASSIST_FAIRY;
+        out[n++] = SS_SET_ASSIST_BOMBS;
+        out[n++] = SS_SET_ASSIST_ARROWS;
+        out[n++] = SS_SET_ASSIST_TIMED;
     }
 #endif
     return n;
@@ -1992,6 +2002,10 @@ static const char* SettingsPageTitle(int page) {
         case SS_SETTINGS_RANDOMIZER:
             return "RANDOMIZER";
 #ifdef TMC_3DS
+        case SS_SETTINGS_ROOT:
+            return "PRINCESS AMELIA";
+        case SS_SETTINGS_ASSIST:
+            return "ASSIST";
         case SS_SETTINGS_UPDATE:
             return "UPDATE";
 #endif
@@ -2198,6 +2212,20 @@ static int GetSettingState(int row, char* out, int outCap) {
         case SS_SET_HOLD_ADVANCE:
             on = Port_Config_GetHoldToAdvanceText();
             break;
+#ifdef TMC_3DS
+        case SS_SET_ASSIST_FAIRY:
+            on = Port_Config_GetAssistFairy();
+            break;
+        case SS_SET_ASSIST_BOMBS:
+            on = Port_Config_GetAssistBombs();
+            break;
+        case SS_SET_ASSIST_ARROWS:
+            on = Port_Config_GetAssistArrows();
+            break;
+        case SS_SET_ASSIST_TIMED:
+            on = Port_Config_GetAssistTimed();
+            break;
+#endif
         case SS_SET_RANDOMIZER:
             on = false;
             break;
@@ -2266,9 +2294,9 @@ static void PaintSettingsPanel(const SSurf* s, const SecondScreenSnapshot* snap,
     float y0 = iy0 + headerH + 12 * u;
     if (page == SS_SETTINGS_ROOT) {
 #ifdef TMC_3DS
-        static const char* const labels[5] = { "SCREEN", "GAMEPLAY", "DEVELOPER", "RANDOMIZER", "UPDATE" };
+        static const char* const labels[5] = { "SCREEN", "GAMEPLAY", "DEVELOPER", "RANDOMIZER", "ASSIST" };
         static const uint8_t pages[5] = { SS_SETTINGS_SCREEN, SS_SETTINGS_GAMEPLAY, SS_SETTINGS_DEVELOPER,
-                                          SS_SETTINGS_RANDOMIZER, SS_SETTINGS_UPDATE };
+                                          SS_SETTINGS_RANDOMIZER, SS_SETTINGS_ASSIST };
         const int rootRows = 5;
 #else
         static const char* const labels[3] = { "SCREEN", "GAMEPLAY", "DEVELOPER" };
@@ -3394,6 +3422,20 @@ void Port_SecondScreen_OnTap(int x, int y, int longPress) {
                     /* engine/src/message.c polls the flag at every advance. */
                     Port_Config_SetHoldToAdvanceText(!Port_Config_GetHoldToAdvanceText());
                     break;
+#ifdef TMC_3DS
+                case SS_SET_ASSIST_FAIRY:
+                    Port_Config_SetAssistFairy(!Port_Config_GetAssistFairy());
+                    break;
+                case SS_SET_ASSIST_BOMBS:
+                    Port_Config_SetAssistBombs(!Port_Config_GetAssistBombs());
+                    break;
+                case SS_SET_ASSIST_ARROWS:
+                    Port_Config_SetAssistArrows(!Port_Config_GetAssistArrows());
+                    break;
+                case SS_SET_ASSIST_TIMED:
+                    Port_Config_SetAssistTimed(!Port_Config_GetAssistTimed());
+                    break;
+#endif
                 case SS_SET_RANDOMIZER:
 #ifdef TMC_3DS
                     UI_LOCK();

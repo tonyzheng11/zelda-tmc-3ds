@@ -39,13 +39,13 @@ cmake -S "${ROOT}/platform/3ds" -B "${BUILD}" \
 cmake --build "${BUILD}" --parallel "${TMC3DS_JOBS:-4}"
 
 if [[ ! -x "${MAKEROM}" || ! -x "${BANNERTOOL}" ]]; then
-  printf '3DSX ready; makerom/bannertool are unavailable for CIA packaging.\n'
-  exit 0
+  printf 'CIA packaging requires makerom and bannertool.\n' >&2
+  exit 1
 fi
 
 "${BANNERTOOL}" makesmdh \
-  -s "The Minish Cap 3DS v${VERSION}" \
-  -l "The Minish Cap 3DS v${VERSION}" \
+  -s "Princess Amelia" \
+  -l "Princess Amelia - The Minish Cap 3DS v${VERSION}" \
   -p "Esteban PDN / Project Picori / samyost1" \
   -i "${ROOT}/platform/3ds/assets/icon-48.png" \
   -f visible,allow3d,extendedbanner,nosavebackups \
@@ -58,7 +58,7 @@ fi
 
 (
 cd "${ROOT}"
-"${MAKEROM}" -f cia -o "${BUILD}/tmc-3ds-v${VERSION}.cia" \
+"${MAKEROM}" -f cia -o "${BUILD}/Princess-Amelia-v${VERSION}.cia" \
   -DAPP_ROMFS="${BUILD#"${ROOT}/"}/romfs" \
   -rsf "${ROOT}/platform/3ds/cia/tmc3ds.rsf" -target t -exefslogo \
   -elf "${BUILD}/tmc-3ds.elf" -icon "${BUILD}/tmc-3ds.icn" \
@@ -66,4 +66,4 @@ cd "${ROOT}"
 )
 
 printf 'Ready:\n  %s\n  %s\n' \
-  "${BUILD}/tmc-3ds-v${VERSION}.3dsx" "${BUILD}/tmc-3ds-v${VERSION}.cia"
+  "${BUILD}/tmc-3ds-v${VERSION}.3dsx" "${BUILD}/Princess-Amelia-v${VERSION}.cia"

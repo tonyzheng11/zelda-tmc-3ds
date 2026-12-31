@@ -17,6 +17,9 @@
 #include "object.h"
 #include "script.h"
 #include "tiles.h"
+#ifdef TMC_3DS
+#include "port_runtime_config.h"
+#endif
 #ifdef PC_PORT
 #include "port_entity_ctx.h"
 #include "port_rom.h"
@@ -105,6 +108,10 @@ void CuccoMinigame(CuccoMinigameEntity* this) {
         super->action++;
         ptr = &goalData[CuccoMinigame_GetLevel()];
         this->timer = ptr->time * 60;
+#ifdef TMC_3DS
+        if (Port_Config_GetAssistTimed())
+            this->timer *= 2;
+#endif
         this->currentCuccos = 0;
         this->targetCuccos = ptr->numCuccos;
         this->unk6e = 1;

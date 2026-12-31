@@ -30,6 +30,10 @@ static bool sVsync = true;
 static _Atomic float sVolume = 1.0f;
 static _Atomic int sBackdrop;
 static _Atomic unsigned sTurboMultiplier = 5;
+static _Atomic bool sAssistFairy = true;
+static _Atomic bool sAssistBombs = true;
+static _Atomic bool sAssistArrows = true;
+static _Atomic bool sAssistTimed = true;
 static bool sConfigLoaded;
 static char sConfigPath[256] = "tmc3ds.ini";
 /* Lets a console session A/B the PICA200 renderer against the software
@@ -164,6 +168,10 @@ static void SaveConfig(void) {
     fprintf(file, "master_volume=%.2f\n", (double)sVolume);
     fprintf(file, "panel_backdrop=%d\n", sBackdrop);
     fprintf(file, "turbo_multiplier=%u\n", sTurboMultiplier);
+    fprintf(file, "assist_fairy=%d\n", sAssistFairy);
+    fprintf(file, "assist_bombs=%d\n", sAssistBombs);
+    fprintf(file, "assist_arrows=%d\n", sAssistArrows);
+    fprintf(file, "assist_timed=%d\n", sAssistTimed);
 
     /* Round-trip the performance/research switches. SaveConfig parses these
      * but used to omit them, so any Settings change -- or any exit that saves
@@ -304,6 +312,14 @@ void Port_Config_Load(const char* path) {
                 sBackdrop = (int)strtol(value, NULL, 10);
             else if (strcmp(key, "turbo_multiplier") == 0)
                 sTurboMultiplier = (unsigned)strtoul(value, NULL, 10);
+            else if (strcmp(key, "assist_fairy") == 0)
+                sAssistFairy = atoi(value) != 0;
+            else if (strcmp(key, "assist_bombs") == 0)
+                sAssistBombs = atoi(value) != 0;
+            else if (strcmp(key, "assist_arrows") == 0)
+                sAssistArrows = atoi(value) != 0;
+            else if (strcmp(key, "assist_timed") == 0)
+                sAssistTimed = atoi(value) != 0;
         }
         fclose(file);
     }
@@ -801,4 +817,42 @@ const char* Port_Config_Get3DSDisplayStyleName(void) {
 void Port_Config_Cycle3DSDisplayStyle(void) {
     sDisplayStyle = (Port3DSDisplayStyle)((sDisplayStyle + 1) % PORT_3DS_DISPLAY_COUNT);
     SaveConfig();
+}
+
+bool Port_Config_GetAssistFairy(void) {
+    return sAssistFairy;
+}
+void Port_Config_SetAssistFairy(bool on) {
+    sAssistFairy = on;
+    SaveConfig();
+}
+
+bool Port_Config_GetAssistBombs(void) {
+    return sAssistBombs;
+}
+void Port_Config_SetAssistBombs(bool on) {
+    sAssistBombs = on;
+    SaveConfig();
+}
+
+bool Port_Config_GetAssistArrows(void) {
+    return sAssistArrows;
+}
+void Port_Config_SetAssistArrows(bool on) {
+    sAssistArrows = on;
+    SaveConfig();
+}
+
+bool Port_Config_GetAssistTimed(void) {
+    return sAssistTimed;
+}
+void Port_Config_SetAssistTimed(bool on) {
+    sAssistTimed = on;
+    SaveConfig();
+}
+
+u64 Port_Assist_NowMs(void) {
+    u64 ticks = Platform3DS_SystemTick();
+    u64 hz = Platform3DS_TicksPerSecond();
+    return (ticks / hz) * 1000 + ((ticks % hz) * 1000) / hz;
 }

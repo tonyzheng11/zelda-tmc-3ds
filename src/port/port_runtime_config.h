@@ -270,6 +270,16 @@ void Port_Config_Cycle3DSDisplayStyle(void);
  * applies changes immediately to the frame-boundary scheduler. */
 unsigned Port_Config_GetTurboMultiplier(void);
 void Port_Config_SetTurboMultiplier(unsigned multiplier);
+
+bool Port_Config_GetAssistFairy(void);
+void Port_Config_SetAssistFairy(bool on);
+bool Port_Config_GetAssistBombs(void);
+void Port_Config_SetAssistBombs(bool on);
+bool Port_Config_GetAssistArrows(void);
+void Port_Config_SetAssistArrows(bool on);
+bool Port_Config_GetAssistTimed(void);
+void Port_Config_SetAssistTimed(bool on);
+u64 Port_Assist_NowMs(void);
 #endif
 /* Hide the game's own top-screen HUD (hearts/rupees) while the second
  * screen carries vitals. Engine gate sits with DrawUIElements; gameplay

@@ -80,9 +80,8 @@ int main(int argc, char** argv) {
     (void)argv;
     if (!Platform3DS_Init())
         return 1;
-    Platform3DS_ShowSplash();
-
-    printf("The Minish Cap 3DS v" TMC_PORT_VERSION "\n\n");
+    printf("Princess Amelia - Adventure Assist\nThe Minish Cap 3DS v" TMC_PORT_VERSION "\n\n");
+    printf("Original port: Esteban PDN / Project Picori / samyost1\n");
     printf("agbplay: ipatix and contributors (LGPLv3).\nLicenses: romfs:/licenses/\n\n");
     printf("System: %s\n", Platform3DS_IsNew3DS() ? "New Nintendo 3DS" : "Nintendo 3DS");
     printf("Performance: %s\n",

@@ -190,8 +190,8 @@ configure_file(
 set(TMC_SMDH "${CMAKE_CURRENT_BINARY_DIR}/tmc-3ds.smdh")
 ctr_generate_smdh(
     OUTPUT "${TMC_SMDH}"
-    NAME "The Minish Cap 3DS v${TMC_3DS_VERSION}"
-    DESCRIPTION "Native Nintendo 3DS port"
+    NAME "Princess Amelia"
+    DESCRIPTION "The Minish Cap 3DS - Adventure Assist v${TMC_3DS_VERSION}"
     AUTHOR "Esteban PDN / Project Picori / samyost1"
     ICON "${CMAKE_CURRENT_LIST_DIR}/assets/icon-48.png"
 )

@@ -5,6 +5,9 @@
  * @brief Player entity
  */
 #include "player.h"
+#ifdef TMC_3DS
+#include "port_runtime_config.h"
+#endif
 #ifdef PC_PORT
 #include "port_debug_verbose.h"
 #endif
@@ -1700,7 +1703,11 @@ static void sub_08071CAC(PlayerEntity* this) {
 static void sub_08071D04(PlayerEntity* this) {
     int idx;
     int deltaHealth;
-    const bool32 infiniteFairy = TRUE; // Local Adventure Assist toggle.
+#ifdef TMC_3DS
+    const bool32 infiniteFairy = Port_Config_GetAssistFairy();
+#else
+    const bool32 infiniteFairy = FALSE;
+#endif
 
     UpdateAnimationSingleFrame(super);
     if (super->frame == 0)
