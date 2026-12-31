@@ -123,8 +123,7 @@ static void UpdateAssistAmmo(void) {
         lastArrows = 0;
         return;
     }
-    if (gMain.substate != GAMEMAIN_UPDATE &&
-        (gMain.substate != GAMEMAIN_SUBTASK || gUI.lastState != SUBTASK_PAUSEMENU))
+    if (gMain.substate != GAMEMAIN_UPDATE && (gMain.substate != GAMEMAIN_SUBTASK || gUI.lastState != SUBTASK_PAUSEMENU))
         return;
     bool bombs = GetInventoryValue(ITEM_BOMBS) == 1 || GetInventoryValue(ITEM_REMOTE_BOMBS) == 1;
     bool arrows = GetInventoryValue(ITEM_BOW) == 1 || GetInventoryValue(ITEM_LIGHT_ARROW) == 1;
