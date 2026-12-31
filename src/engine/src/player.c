@@ -1700,6 +1700,7 @@ static void sub_08071CAC(PlayerEntity* this) {
 static void sub_08071D04(PlayerEntity* this) {
     int idx;
     int deltaHealth;
+    const bool32 infiniteFairy = TRUE; // Local Adventure Assist toggle.
 
     UpdateAnimationSingleFrame(super);
     if (super->frame == 0)
@@ -1707,8 +1708,11 @@ static void sub_08071D04(PlayerEntity* this) {
 
     deltaHealth = 0;
     idx = GetBottleContaining(ITEM_BOTTLE_FAIRY);
-    if (idx != 0) {
-        gSave.stats.bottles[idx - 1] = 0x20;
+    if (idx != 0 || infiniteFairy) {
+        // A virtual fairy must not consume or create an inventory item.
+        if (!infiniteFairy && idx != 0) {
+            gSave.stats.bottles[idx - 1] = 0x20;
+        }
         CreateObject(FAIRY, 0x60, 2);
         deltaHealth = 32;
     }
