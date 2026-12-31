@@ -2474,7 +2474,6 @@ static int SettingsPageRows(int page, uint8_t* out) {
 #ifdef TMC_3DS
         out[n++] = SS_SET_ASPECT_RATIO;
         out[n++] = SS_SET_DISPLAY_STYLE;
-        out[n++] = SS_SET_GBA_GRID;
         out[n++] = SS_SET_GBA_FRAME;
         out[n++] = SS_SET_NEIGHBOURS;
         out[n++] = SS_SET_TOP_HUD;

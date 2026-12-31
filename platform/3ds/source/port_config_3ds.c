@@ -44,7 +44,7 @@ static _Atomic int sColourSaturation;
 static _Atomic int sColourGamma;
 static _Atomic int sColourShadows;
 static _Atomic int sColourMidtones;
-static _Atomic int sGbaGrid; /* 0 OFF .. 3 HIGH */
+/* Princess Amelia: GBA grid is permanently OFF. */
 static _Atomic int sGbaFrame; /* 0 NO, 1 GBA, 2 BLUR */
 static _Atomic int sNeighbourRooms = 1; /* the rooms beside a small one in Full View: 0 NO, 1 YES */
 static _Atomic bool sAutosave;
@@ -228,7 +228,7 @@ static size_t FormatConfig(char* out, size_t cap) {
     APPEND("colour_gamma=%d\n", (int)sColourGamma);
     APPEND("colour_shadows=%d\n", (int)sColourShadows);
     APPEND("colour_midtones=%d\n", (int)sColourMidtones);
-    APPEND("gba_grid=%d\n", (int)sGbaGrid);
+    APPEND("gba_grid=%d\n", 0);
     APPEND("gba_frame=%d\n", (int)sGbaFrame);
     APPEND("neighbour_rooms=%d\n", (int)sNeighbourRooms);
     APPEND("autosave=%u\n", sAutosave ? 1u : 0u);
@@ -496,8 +496,7 @@ void Port_Config_Load(const char* path) {
                 sColourMidtones = v < -50 ? -50 : v > 50 ? 50 : v;
             }
             else if (strcmp(key, "gba_grid") == 0) {
-                const int level = atoi(value);
-                sGbaGrid = level >= 0 && level <= 3 ? level : 0;
+                /* Ignore the old grid preference. */
             } else if (strcmp(key, "gba_frame") == 0) {
                 /* 0 NO, 1 GBA, 2 BLUR; older files hold a yes/no word */
                 const int mode = atoi(value);
@@ -1072,15 +1071,9 @@ void Port_Config_Cycle3DSDisplayStyle(void) {
     sDisplayStyle = (Port3DSDisplayStyle)((sDisplayStyle + 1) % PORT_3DS_DISPLAY_COUNT);
     SaveConfig();
 }
-int Port_Config_GetGbaGrid(void) { return (int)sGbaGrid; }
-const char* Port_Config_GetGbaGridName(void) {
-    static const char* const names[4] = { "OFF", "LOW", "MED", "HIGH" };
-    return names[sGbaGrid & 3];
-}
-void Port_Config_CycleGbaGrid(void) {
-    sGbaGrid = (sGbaGrid + 1) & 3;
-    SaveConfig();
-}
+int Port_Config_GetGbaGrid(void) { return 0; }
+const char* Port_Config_GetGbaGridName(void) { return "OFF"; }
+void Port_Config_CycleGbaGrid(void) {}
 int Port_Config_GetGbaFrame(void) { return (int)sGbaFrame; }
 const char* Port_Config_GetGbaFrameName(void) {
     static const char* const names[3] = { "NO", "GBA", "BLUR" };

@@ -1279,9 +1279,8 @@ static void Compact_PaintOptions(const SSurf* s, TargetList* tl) {
         CCell(t, tl, x, y, w, CC_CELL_H, "COLOURS", Port_Text_Tr(Port_ColourModeName(grade.mode)),
               grade.mode != PORT_COLOUR_OFF ? CC_GOOD : CC_DIM, SS_ACT_SETTINGS_PAGE, SS_SETTINGS_COLOURS);
     }
-    CSettingCellAt(t, tl, y, 1, 1, "GBA GRID", SS_SET_GBA_GRID);
-    CSettingCellAt(t, tl, y, 2, 1, "FRAME", SS_SET_GBA_FRAME);
-    CSettingCellAt(t, tl, y, 3, 1, "NEIGHBOURS", SS_SET_NEIGHBOURS);
+    CSettingCellAt(t, tl, y, 1, 1, "FRAME", SS_SET_GBA_FRAME);
+    CSettingCellAt(t, tl, y, 2, 2, "NEIGHBOURS", SS_SET_NEIGHBOURS);
     y += OPT_ROW_H;
     CSettingCellAt(t, tl, y, 0, 1, "3D WORLD", SS_SET_STEREO_WORLD);
     y += OPT_ROW_H;
