@@ -58,7 +58,7 @@ fi
 
 (
 cd "${ROOT}"
-"${MAKEROM}" -f cia -o "${BUILD}/Princess-Amelia-v${VERSION}.cia" \
+"${MAKEROM}" -f cia -o "${BUILD}/Princess-Amelia-TMC-v${VERSION}.cia" \
   -DAPP_ROMFS="${BUILD#"${ROOT}/"}/romfs" \
   -rsf "${ROOT}/platform/3ds/cia/tmc3ds.rsf" -target t -exefslogo \
   -elf "${BUILD}/tmc-3ds.elf" -icon "${BUILD}/tmc-3ds.icn" \
@@ -66,4 +66,4 @@ cd "${ROOT}"
 )
 
 printf 'Ready:\n  %s\n  %s\n' \
-  "${BUILD}/tmc-3ds-v${VERSION}.3dsx" "${BUILD}/Princess-Amelia-v${VERSION}.cia"
+  "${BUILD}/tmc-3ds-v${VERSION}.3dsx" "${BUILD}/Princess-Amelia-TMC-v${VERSION}.cia"

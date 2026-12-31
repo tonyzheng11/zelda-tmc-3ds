@@ -66,13 +66,13 @@ jobs:
         run: |
           VERSION="$(tr -d '\r\n' < platform/3ds/version.txt)"
           test ! -f baserom.gba
-          test -s "build-3ds/game/Princess-Amelia-v${VERSION}.cia"
-          sha256sum "build-3ds/game/Princess-Amelia-v${VERSION}.cia"
+          test -s "build-3ds/game/Princess-Amelia-TMC-v${VERSION}.cia"
+          sha256sum "build-3ds/game/Princess-Amelia-TMC-v${VERSION}.cia"
 
       - name: Upload packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Princess-Amelia-CIA
+          name: Princess-Amelia-TMC-CIA
           if-no-files-found: error
           path: |
-            build-3ds/game/Princess-Amelia-v*.cia
+            build-3ds/game/Princess-Amelia-TMC-v*.cia
