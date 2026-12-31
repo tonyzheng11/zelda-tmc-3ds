@@ -128,9 +128,9 @@ static void UpdateAssistAmmo(void) {
     bool bombs = GetInventoryValue(ITEM_BOMBS) == 1 || GetInventoryValue(ITEM_REMOTE_BOMBS) == 1;
     bool arrows = GetInventoryValue(ITEM_BOW) == 1 || GetInventoryValue(ITEM_LIGHT_ARROW) == 1;
     if (AssistRefillDue(bombs && Port_Config_GetAssistBombs(), now, &lastBombs))
-        ModBombs(1000);
+        ModBombs(1);
     if (AssistRefillDue(arrows && Port_Config_GetAssistArrows(), now, &lastArrows))
-        ModArrows(1000);
+        ModArrows(1);
 }
 #endif
 
