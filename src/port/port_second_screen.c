@@ -1896,7 +1896,7 @@ static const char* const kSettingLabels[SS_SET_COUNT] = {
     "MASTER VOLUME",  "AUTOSAVE",      "COLOR CORRECTION", "SHOW FPS",       "HOLD TO ADVANCE TEXT", "RANDOMIZER",
     "PANEL BACKDROP", "SWAP SCREENS",
 #ifdef TMC_3DS
-    "ASPECT RATIO",   "DISPLAY STYLE", "FAIRY REVIVE",     "BOMBS 10S",      "ARROWS 10S",          "DOUBLE TIME",
+    "ASPECT RATIO",   "DISPLAY STYLE", "FAIRY REVIVE",     "BOMBS 10S",      "ARROWS 10S",           "DOUBLE TIME",
 #endif
 };
 

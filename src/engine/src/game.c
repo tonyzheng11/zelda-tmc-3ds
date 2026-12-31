@@ -118,14 +118,19 @@ static void UpdateAssistAmmo(void) {
     static u64 lastBombs;
     static u64 lastArrows;
     u64 now = Port_Assist_NowMs();
-    bool active = gMain.state == GAMETASK_MAIN && gSave.stats.health != 0 &&
-                  (gMain.substate == GAMEMAIN_UPDATE ||
-                   (gMain.substate == GAMEMAIN_SUBTASK && gUI.lastState == SUBTASK_PAUSEMENU));
+    if (gMain.state != GAMETASK_MAIN || gSave.stats.health == 0) {
+        lastBombs = 0;
+        lastArrows = 0;
+        return;
+    }
+    if (gMain.substate != GAMEMAIN_UPDATE &&
+        (gMain.substate != GAMEMAIN_SUBTASK || gUI.lastState != SUBTASK_PAUSEMENU))
+        return;
     bool bombs = GetInventoryValue(ITEM_BOMBS) == 1 || GetInventoryValue(ITEM_REMOTE_BOMBS) == 1;
     bool arrows = GetInventoryValue(ITEM_BOW) == 1 || GetInventoryValue(ITEM_LIGHT_ARROW) == 1;
-    if (AssistRefillDue(active && bombs && Port_Config_GetAssistBombs(), now, &lastBombs))
+    if (AssistRefillDue(bombs && Port_Config_GetAssistBombs(), now, &lastBombs))
         ModBombs(1000);
-    if (AssistRefillDue(active && arrows && Port_Config_GetAssistArrows(), now, &lastArrows))
+    if (AssistRefillDue(arrows && Port_Config_GetAssistArrows(), now, &lastArrows))
         ModArrows(1000);
 }
 #endif
