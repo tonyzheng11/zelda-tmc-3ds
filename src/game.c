@@ -36,6 +36,9 @@
 #include "subtask.h"
 #include "transitions.h"
 #include "ui.h"
+#ifdef TMC_3DS
+#include "port_runtime_config.h"
+#endif
 #ifdef PC_PORT
 #include "port_widescreen.h"
 #endif
@@ -93,6 +96,44 @@ static void sub_08051DCC(void);
 
 void sub_08054974(u32 worldEventId, bool32 param_2);
 
+#ifdef TMC_3DS
+void ModBombs(s32 bombs);
+
+static bool AssistRefillDue(bool enabled, u64 now, u64* last) {
+    if (!enabled) {
+        *last = 0;
+        return false;
+    }
+    if (*last == 0 || now < *last) {
+        *last = now;
+        return false;
+    }
+    if (now - *last < 10000)
+        return false;
+    *last = now;
+    return true;
+}
+
+static void UpdateAssistAmmo(void) {
+    static u64 lastBombs;
+    static u64 lastArrows;
+    u64 now = Port_Assist_NowMs();
+    if (gMain.state != GAMETASK_MAIN || gSave.stats.health == 0) {
+        lastBombs = 0;
+        lastArrows = 0;
+        return;
+    }
+    if (gMain.substate != GAMEMAIN_UPDATE && (gMain.substate != GAMEMAIN_SUBTASK || gUI.lastState != SUBTASK_PAUSEMENU))
+        return;
+    bool bombs = GetInventoryValue(ITEM_BOMBS) == 1 || GetInventoryValue(ITEM_REMOTE_BOMBS) == 1;
+    bool arrows = GetInventoryValue(ITEM_BOW) == 1 || GetInventoryValue(ITEM_LIGHT_ARROW) == 1;
+    if (AssistRefillDue(bombs && Port_Config_GetAssistBombs(), now, &lastBombs))
+        ModBombs(1);
+    if (AssistRefillDue(arrows && Port_Config_GetAssistArrows(), now, &lastArrows))
+        ModArrows(1);
+}
+#endif
+
 void GameTask(void) {
     static GameState* const sStates[] = {
         GameTask_Transition,
@@ -101,6 +142,9 @@ void GameTask(void) {
         GameTask_Exit,
     };
 
+#ifdef TMC_3DS
+    UpdateAssistAmmo();
+#endif
     gRoomTransition.frameCount++;
     sStates[gMain.state]();
 }

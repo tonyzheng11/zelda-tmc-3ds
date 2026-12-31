@@ -5,6 +5,9 @@
  * @brief Player entity
  */
 #include "player.h"
+#ifdef TMC_3DS
+#include "port_runtime_config.h"
+#endif
 #ifdef PC_PORT
 #include "port_debug_verbose.h"
 #endif
@@ -1671,6 +1674,11 @@ static void sub_08071CAC(PlayerEntity* this) {
 static void sub_08071D04(PlayerEntity* this) {
     int idx;
     int deltaHealth;
+#ifdef TMC_3DS
+    const bool32 infiniteFairy = Port_Config_GetAssistFairy();
+#else
+    const bool32 infiniteFairy = FALSE;
+#endif
 
     UpdateAnimationSingleFrame(super);
     if (super->frame == 0)
@@ -1678,8 +1686,11 @@ static void sub_08071D04(PlayerEntity* this) {
 
     deltaHealth = 0;
     idx = GetBottleContaining(ITEM_BOTTLE_FAIRY);
-    if (idx != 0) {
-        gSave.stats.bottles[idx - 1] = 0x20;
+    if (idx != 0 || infiniteFairy) {
+        // A virtual fairy must not consume or create an inventory item.
+        if (!infiniteFairy && idx != 0) {
+            gSave.stats.bottles[idx - 1] = 0x20;
+        }
         CreateObject(FAIRY, 0x60, 2);
         deltaHealth = 32;
     }
@@ -2192,6 +2203,15 @@ static void PlayerRollInit(PlayerEntity* this) {
 }
 
 static void PlayerRollUpdate(PlayerEntity* this) {
+    u32 rollSpeed = kWalkSpeedRolling;
+    bool32 advanceRoll = TRUE;
+#ifdef TMC_3DS
+    // Keep collision and movement at full tick rate; extend only roll animation timing.
+    if (Port_Config_GetAssistRoll()) {
+        rollSpeed = rollSpeed * 4 / 3;
+        advanceRoll = (gRoomTransition.frameCount & 3) != 0;
+    }
+#endif
     if (((gPlayerState.flags & (PL_ROLLING | PL_MOLDWORM_CAPTURED)) != PL_ROLLING) ||
         (!(gPlayerState.flags & PL_MOLDWORM_RELEASED) && (super->iframes != 0) &&
          (super->contactFlags & CONTACT_NOW))) {
@@ -2238,14 +2258,15 @@ static void PlayerRollUpdate(PlayerEntity* this) {
         switch (super->frame & 0xf) {
             case 0:
                 if ((super->frame & 0xf) == 0) {
-                    super->speed = kWalkSpeedRolling;
+                    super->speed = rollSpeed;
                 }
                 break;
             case 1:
-                super->speed += kWalkSpeedRolling / 16;
+                if (advanceRoll)
+                    super->speed += rollSpeed / 16;
                 break;
             case 2:
-                super->speed = (kWalkSpeedRolling * 3 / 2);
+                super->speed = (rollSpeed * 3 / 2);
                 break;
             case 3:
                 super->speed = 0;
@@ -2267,7 +2288,8 @@ static void PlayerRollUpdate(PlayerEntity* this) {
     if (super->frame & ANIM_DONE) {
         gPlayerState.flags &= ~(PL_MOLDWORM_RELEASED | PL_ROLLING);
     }
-    UpdateAnimationSingleFrame(super);
+    if (advanceRoll)
+        UpdateAnimationSingleFrame(super);
 }
 
 static void PlayerWaitForScroll(PlayerEntity* this) {

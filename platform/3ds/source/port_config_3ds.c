@@ -21,7 +21,7 @@ enum { CONFIG_TEXT_CAP = 3072 };
  * atomic; SaveConfig still performs its file I/O on the main thread and never
  * holds a compositor lock while touching the SD card. */
 static _Atomic bool sShowFps;
-static _Atomic int sUiTheme; /* bottom_compact_3ds.inc kCcThemes index */
+static _Atomic int sUiTheme = 7; /* bottom_compact_3ds.inc kCcThemes index */
 static _Atomic bool sUiTabsBottom; /* OPTIONS -> TABS */
 /* OPTIONS -> FRAMES, as in ../mzm and ../sm-3ds: PORT_3DS_PACING_* */
 static _Atomic int sFramePacing;
@@ -58,7 +58,7 @@ static _Atomic bool sWideAi;
 static _Atomic bool sWideAiAsked;
 /* OPTIONS -> UPDATES -> AUTO UPDATE: look for a newer build when the game opens and ask whether to
  * install it (updater.h, "Updater_AutoPrompt"). On unless the player turns it off. */
-static _Atomic bool sAutoUpdate = true;
+static _Atomic bool sAutoUpdate = false;
 /* OPTIONS -> SYSTEM -> WEB GUIDE (web_guide_3ds.h). Off unless the player turns it on. */
 static _Atomic bool sWebGuide;
 static _Atomic Port3DSDisplayStyle sDisplayStyle = CONFIG_3DS_DEFAULT_DISPLAY;
@@ -72,9 +72,14 @@ static _Atomic int sBackdrop;
 static _Atomic unsigned sTurboMultiplier = 5;
 /* OPTIONS -> GAME -> TURBO BUTTON: 0 OFF, 1 X, 2 Y (port_turbo_button.h). The
  * platform reads it every input poll; the button it owns is not a soft slot. */
-static _Atomic int sTurboButton;
+static _Atomic int sTurboButton = PORT_TURBO_BUTTON_X;
 static _Atomic bool sZTabs; /* OPTIONS -> INTERFACE -> ZL / ZR: they change the tab */
 static _Atomic int sTurboMode; /* OPTIONS -> GAME -> TURBO MODE: 0 HOLD, 1 TOGGLE */
+static _Atomic bool sAssistFairy = true;
+static _Atomic bool sAssistBombs = true;
+static _Atomic bool sAssistArrows = true;
+static _Atomic bool sAssistTimed = true;
+static _Atomic bool sAssistRoll = true;
 static bool sConfigLoaded;
 static char sConfigPath[256] = "tmc3ds.ini";
 /* Lets a console session A/B the PICA200 renderer against the software
@@ -238,6 +243,11 @@ static size_t FormatConfig(char* out, size_t cap) {
     APPEND("panel_backdrop=%d\n", sBackdrop);
     APPEND("turbo_multiplier=%u\n", sTurboMultiplier);
     APPEND("turbo_button=%d\n", (int)sTurboButton);
+    APPEND("assist_fairy=%u\n", sAssistFairy ? 1u : 0u);
+    APPEND("assist_bombs=%u\n", sAssistBombs ? 1u : 0u);
+    APPEND("assist_arrows=%u\n", sAssistArrows ? 1u : 0u);
+    APPEND("assist_timed=%u\n", sAssistTimed ? 1u : 0u);
+    APPEND("assist_roll=%u\n", sAssistRoll ? 1u : 0u);
     APPEND("turbo_mode=%d\n", (int)sTurboMode);
     APPEND("zl_zr_tabs=%u\n", sZTabs ? 1u : 0u);
 
@@ -513,6 +523,11 @@ void Port_Config_Load(const char* path) {
             else if (strcmp(key, "panel_backdrop") == 0) sBackdrop = (int)strtol(value, NULL, 10);
             else if (strcmp(key, "turbo_multiplier") == 0) sTurboMultiplier = (unsigned)strtoul(value, NULL, 10);
             else if (strcmp(key, "turbo_button") == 0) sTurboButton = Port_TurboButton_Clamp((int)strtol(value, NULL, 10));
+            else if (strcmp(key, "assist_fairy") == 0) sAssistFairy = ParseBool(value);
+            else if (strcmp(key, "assist_bombs") == 0) sAssistBombs = ParseBool(value);
+            else if (strcmp(key, "assist_arrows") == 0) sAssistArrows = ParseBool(value);
+            else if (strcmp(key, "assist_timed") == 0) sAssistTimed = ParseBool(value);
+            else if (strcmp(key, "assist_roll") == 0) sAssistRoll = ParseBool(value);
             else if (strcmp(key, "zl_zr_tabs") == 0) sZTabs = ParseBool(value);
             else if (strcmp(key, "turbo_mode") == 0) sTurboMode = Port_TurboMode_Clamp((int)strtol(value, NULL, 10));
 #if TMC3DS_DEBUG_TOOLS
@@ -979,6 +994,23 @@ void Port_Config_SetTurboMultiplier(unsigned multiplier) {
     sTurboMultiplier = multiplier;
     Platform3DS_SetTurboMultiplier(multiplier);
     SaveConfig();
+}
+
+bool Port_Config_GetAssistFairy(void) { return sAssistFairy; }
+void Port_Config_SetAssistFairy(bool on) { sAssistFairy = on; SaveConfig(); }
+bool Port_Config_GetAssistBombs(void) { return sAssistBombs; }
+void Port_Config_SetAssistBombs(bool on) { sAssistBombs = on; SaveConfig(); }
+bool Port_Config_GetAssistArrows(void) { return sAssistArrows; }
+void Port_Config_SetAssistArrows(bool on) { sAssistArrows = on; SaveConfig(); }
+bool Port_Config_GetAssistTimed(void) { return sAssistTimed; }
+void Port_Config_SetAssistTimed(bool on) { sAssistTimed = on; SaveConfig(); }
+bool Port_Config_GetAssistRoll(void) { return sAssistRoll; }
+void Port_Config_SetAssistRoll(bool on) { sAssistRoll = on; SaveConfig(); }
+
+u64 Port_Assist_NowMs(void) {
+    u64 ticks = Platform3DS_SystemTick();
+    u64 hz = Platform3DS_TicksPerSecond();
+    return (ticks / hz) * 1000 + ((ticks % hz) * 1000) / hz;
 }
 
 int Port_Config_GetTurboButton(void) { return Port_TurboButton_Clamp(sTurboButton); }

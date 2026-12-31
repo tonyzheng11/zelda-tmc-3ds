@@ -175,9 +175,9 @@ int main(int argc, char** argv) {
     }
 
     Platform3DS_EnterGameplayDisplay();
-    Updater_Init(argc > 0 ? argv[0] : NULL, Port_Config_GetAutoUpdate());
+    Updater_Init(argc > 0 ? argv[0] : NULL, false); /* custom CIA: never install stock updates */
     /* After the ROM (its hash) and in the data folder (retroachievements.ini). */
-    RetroAch_Init();
+    /* Achievements disabled for the assist edition. */
     AgbMain();
 #if TMC3DS_DEBUG_TOOLS
     /* Each step is flushed: if one never returns, the log says which. */
@@ -199,7 +199,7 @@ int main(int argc, char** argv) {
     EXIT_STEP("web guide stopped");
     Updater_Shutdown();
     EXIT_STEP("updater stopped");
-    RetroAch_Shutdown();
+    /* Achievements were not initialized. */
     EXIT_STEP("retroachievements stopped");
     Port_PPU_Shutdown();
     EXIT_STEP("ppu stopped");

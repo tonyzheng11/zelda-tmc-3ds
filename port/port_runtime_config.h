@@ -12,6 +12,20 @@
 extern "C" {
 #endif
 
+#ifdef TMC_3DS
+bool Port_Config_GetAssistFairy(void);
+void Port_Config_SetAssistFairy(bool on);
+bool Port_Config_GetAssistBombs(void);
+void Port_Config_SetAssistBombs(bool on);
+bool Port_Config_GetAssistArrows(void);
+void Port_Config_SetAssistArrows(bool on);
+bool Port_Config_GetAssistTimed(void);
+void Port_Config_SetAssistTimed(bool on);
+bool Port_Config_GetAssistRoll(void);
+void Port_Config_SetAssistRoll(bool on);
+u64 Port_Assist_NowMs(void);
+#endif
+
 typedef enum {
     PORT_INPUT_A,
     PORT_INPUT_B,

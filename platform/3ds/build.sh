@@ -96,8 +96,8 @@ if [[ ! -x "${MAKEROM}" || ! -x "${BANNERTOOL}" ]]; then
 fi
 
 "${BANNERTOOL}" makesmdh \
-  -s "Minish Cap 3DS" \
-  -l "Minish Cap 3DS v${LABEL}" \
+  -s "Princess Amelia TMC" \
+  -l "Princess Amelia - The Minish Cap v${LABEL}" \
   -p "Tinaut1986 (based on Esteban PDN / Project Picori)" \
   -i "${ROOT}/platform/3ds/assets/icon-48.png" \
   -f visible,allow3d,extendedbanner,nosavebackups \
@@ -112,7 +112,7 @@ fi
 IFS=. read -r V_MAJOR V_MINOR V_MICRO <<< "$(printf '%s' "${VERSION}" | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+).*/\1.\2.\3/')"
 (
 cd "${ROOT}"
-"${MAKEROM}" -f cia -o "${BUILD}/tmc-3ds-v${VERSION}.cia" \
+"${MAKEROM}" -f cia -o "${BUILD}/Princess-Amelia-TMC-v${VERSION}.cia" \
   -DAPP_ROMFS="${BUILD#"${ROOT}/"}/romfs" \
   -rsf "${ROOT}/platform/3ds/cia/tmc3ds.rsf" -target t -exefslogo \
   -major "${V_MAJOR:-0}" -minor "${V_MINOR:-0}" -micro "${V_MICRO:-0}" \
@@ -121,4 +121,4 @@ cd "${ROOT}"
 )
 
 printf 'Ready:\n  %s\n  %s\n' \
-  "${BUILD}/tmc-3ds-v${VERSION}.3dsx" "${BUILD}/tmc-3ds-v${VERSION}.cia"
+  "${BUILD}/tmc-3ds-v${VERSION}.3dsx" "${BUILD}/Princess-Amelia-TMC-v${VERSION}.cia"

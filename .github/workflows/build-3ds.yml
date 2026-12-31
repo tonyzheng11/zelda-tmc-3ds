@@ -7,8 +7,7 @@ name: Build 3DS
 on:
   push:
     branches:
-      - main
-      - 'release/**'
+      - princess-amelia-tinaut
   pull_request:
   workflow_dispatch:
 
@@ -17,8 +16,10 @@ permissions:
 
 jobs:
   build:
-    name: Nintendo 3DS packages (debug tools)
+    name: Princess Amelia TMC CIA
     runs-on: ubuntu-latest
+    env:
+      TMC3DS_VERSION: 0.5.2-amelia.1
     container:
       image: devkitpro/devkitarm:20260610
 
@@ -37,7 +38,7 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           chmod +x platform/3ds/tools/bin/bannertool platform/3ds/tools/bin/makerom
-          TMC3DS_DEBUG_TOOLS=1 TMC3DS_JOBS=$(nproc) ./platform/3ds/build.sh
+          TMC3DS_DEBUG_TOOLS=0 TMC3DS_JOBS=$(nproc) ./platform/3ds/build.sh
 
       - name: Verify build outputs and legal files
         run: |
@@ -45,14 +46,13 @@ jobs:
           VERSION="$(sh platform/3ds/tools/version.sh)"
           test ! -f baserom.gba
           ! git ls-files | grep -Ei '(^|/)([^/]*\.gba|[^/]*\.sav|[^/]*\.ppu1|tmc3ds\.log|bugreport_.*)(/|$)'
-          test -f "build-3ds/game/tmc-3ds-v${VERSION}.3dsx"
-          test -f "build-3ds/game/tmc-3ds-v${VERSION}.cia"
+          test -s "build-3ds/game/Princess-Amelia-TMC-v${VERSION}.cia"
+          sha256sum "build-3ds/game/Princess-Amelia-TMC-v${VERSION}.cia"
 
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: tmc-3ds-packages
+          name: Princess-Amelia-TMC-CIA
           if-no-files-found: error
           path: |
-            build-3ds/game/tmc-3ds-v*.3dsx
-            build-3ds/game/tmc-3ds-v*.cia
+            build-3ds/game/Princess-Amelia-TMC-v*.cia

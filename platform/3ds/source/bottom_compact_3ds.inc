@@ -873,9 +873,9 @@ static const char* const kIconStates[12] = {
     "#...........#", "#.#########.#", "#...........#", "#.#########.#", "#...........#", "#############",
 };
 
-static const char* const kIconRetro[12] = { /* a trophy */
-    "..#########..", "##.#######.##", "#..#######..#", "#..#######..#", ".#.#######.#.", "..#.#####.#..",
-    "....#####....", ".....###.....", "......#......", "......#......", "....#####....", "...#######...",
+static const char* const kIconAssist[12] = { /* a plus */
+    ".............", ".....###.....", ".....###.....", ".....###.....", "..#########..", "..#########..",
+    "..#########..", ".....###.....", ".....###.....", ".....###.....", ".............", ".............",
 };
 
 static void CIcon(const SSurf* s, int32_t cx, int32_t cy, const char* const* rows, uint32_t color) {
@@ -1043,7 +1043,7 @@ CC_COLD static void CBarDress(const SSurf* s, int32_t ty) {
 }
 
 static const uint8_t kCcTabs[7] = { SS_TAB_MAP,   SS_TAB_ITEMS, SS_TAB_QUEST, SS_TAB_STATES,
-                                    SS_TAB_RETRO, SS_TAB_SETTINGS, SS_TAB_DEBUG };
+                                    SS_TAB_ASSIST, SS_TAB_SETTINGS, SS_TAB_DEBUG };
 
 /* Where to tap for the tab after (`step` 1) or before (-1) the open one, round the ends. */
 CC_COLD void Port_SecondScreen_TabStepAt(int step, int* x, int* y) {
@@ -1060,7 +1060,7 @@ CC_COLD void Port_SecondScreen_TabStepAt(int step, int* x, int* y) {
 
 static void Compact_PaintTabBar(const SSurf* s, TargetList* tl, int activeTab, int settingsPage) {
     static const char* const* const kIcons[7] = { kIconMap,    kIconItems,   kIconQuest,
-                                                  kIconStates, kIconRetro,   kIconOptions, kIconDebug };
+                                                  kIconStates, kIconAssist,   kIconOptions, kIconDebug };
     int n = CompactTabCount();
     int32_t ty = CcTabY(s->h);
     FillRect(s, 0, ty, s->w, ty + CC_TAB_H, CC_BAR);
@@ -1119,8 +1119,8 @@ static void Compact_ToggleTabsBottom(void) {
 
 /* Whose port this is and where it comes from: copies are passed on without either. Shown at the title screen and the
  * file select (Compact_PaintNoGame) and at the end of OPTIONS. */
-static const char kCreditLine[] = "MINISH CAP 3DS BY TINAUT1986";
-static const char kCreditUrl[] = "GITHUB.COM/TINAUT1986/ZELDA-TMC-3DS";
+static const char kCreditLine[] = "PRINCESS AMELIA - TMC";
+static const char kCreditUrl[] = "BASED ON TINAUT1986";
 
 /* ---- OPTIONS ---- */
 
@@ -1313,16 +1313,7 @@ static void Compact_PaintOptions(const SSurf* s, TargetList* tl) {
 
     COptTitle(t, y, "SYSTEM");
     y += OPT_TITLE_H;
-    {
-        int32_t x, w;
-        CColumn(t->w, 4, 0, 2, &x, &w);
-        UpdateStatus st;
-        Updater_GetStatus(&st);
-        const char* value = st.state == UPDATE_AVAILABLE ? "NEW VERSION" : (st.prerelease ? "+ BETAS" : "STABLE");
-        CCell(t, tl, x, y, w, CC_CELL_H, "UPDATES", value, st.state == UPDATE_AVAILABLE ? CC_WARN : CC_TEXT,
-              SS_ACT_SETTINGS_PAGE, SS_SETTINGS_UPDATE);
-    }
-    CSettingCellAt(t, tl, y, 2, 2, "WEB GUIDE", SS_SET_WEB_GUIDE);
+    CSettingCellAt(t, tl, y, 0, 2, "WEB GUIDE", SS_SET_WEB_GUIDE);
     WebGuide_Address(sWebGuidePainted, sizeof(sWebGuidePainted));
     y += OPT_ROW_H;
 
@@ -3313,6 +3304,34 @@ static void Compact_PaintRaDetail(const SSurf* s, TargetList* tl, uint32_t id) {
     CTextWrapped(s, CC_MARGIN + 3, y, (s->w - 2 * CC_MARGIN - 6) / kUiAdvance, (backY - y - 4) / 10, 10, CC_TEXT,
                  a.description);
     CButton(s, tl, (s->w - 88) / 2, backY, 88, 22, "BACK", CC_TEXT, SS_ACT_RETRO, RA_CMD_BACK);
+}
+
+static void Compact_PaintAssist(const SSurf* s, TargetList* tl) {
+    const int32_t top = CcContentTop(), bottom = CcContentBottom(s->h);
+    CBackdrop(s, 0, top, s->w, bottom);
+    CTextCentered(s, s->w / 2, top + 8, CC_ACCENT, "PRINCESS AMELIA - ASSIST");
+    static const char* const labels[] = { "INFINITE FAIRY", "BOMBS +1 / 10S", "ARROWS +1 / 10S",
+                                         "TIMED EVENTS X2", "ROLL +33%" };
+    const bool enabled[] = { Port_Config_GetAssistFairy(), Port_Config_GetAssistBombs(), Port_Config_GetAssistArrows(), Port_Config_GetAssistTimed(), Port_Config_GetAssistRoll() };
+    for (int i = 0; i < 5; ++i) {
+        int32_t x, w;
+        CColumn(s->w, 2, i % 2, 1, &x, &w);
+        CCell(s, tl, x, top + 26 + (i / 2) * (CC_CELL_H + CC_GAP), w, CC_CELL_H, labels[i],
+              enabled[i] ? "ON" : "OFF", enabled[i] ? CC_GOOD : CC_DIM, SS_ACT_ASSIST, (uint8_t)i);
+    }
+    CTextCentered(s, s->w / 2, bottom - 27, CC_TEXT, "DAMAGE STILL APPLIES");
+    CTextCentered(s, s->w / 2, bottom - 15, CC_DIM, "TAP A SETTING TO TOGGLE");
+}
+
+static void Compact_AssistCommand(int cmd) {
+    switch (cmd) {
+        case 0: Port_Config_SetAssistFairy(!Port_Config_GetAssistFairy()); break;
+        case 1: Port_Config_SetAssistBombs(!Port_Config_GetAssistBombs()); break;
+        case 2: Port_Config_SetAssistArrows(!Port_Config_GetAssistArrows()); break;
+        case 3: Port_Config_SetAssistTimed(!Port_Config_GetAssistTimed()); break;
+        case 4: Port_Config_SetAssistRoll(!Port_Config_GetAssistRoll()); break;
+        default: break;
+    }
 }
 
 static void Compact_PaintRetroAch(const SSurf* s, TargetList* tl) {

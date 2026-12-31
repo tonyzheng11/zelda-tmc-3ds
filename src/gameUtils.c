@@ -25,6 +25,9 @@
 #include "subtask.h"
 #include "beanstalkSubtask.h"
 #include "pauseMenu.h"
+#ifdef TMC_3DS
+#include "port_runtime_config.h"
+#endif
 #ifdef PC_PORT
 #include "port_asset_loader.h"
 #include "port_rom.h"
@@ -1133,6 +1136,10 @@ void ResetTimerFlags(void) {
 
 void StartDarkNutTimer(void) {
     gSave.darknut_timer = 10800;
+#ifdef TMC_3DS
+    if (Port_Config_GetAssistTimed())
+        gSave.darknut_timer *= 2;
+#endif
 }
 
 void sub_080534AC(void) {
