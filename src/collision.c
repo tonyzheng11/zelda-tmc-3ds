@@ -13,6 +13,11 @@
 #include "save.h"
 #include "tiles.h"
 
+#ifdef TMC_3DS
+#include "playeritem.h"
+#include "port_runtime_config.h"
+#endif
+
 #ifdef PC_PORT
 #include "port/port_generic_entity.h"
 #include "port/port_collision_diagnostics.h"
@@ -351,6 +356,14 @@ s32 CalculateDamage(Entity* org, Entity* tgt) {
                     break;
             }
         }
+#ifdef TMC_3DS
+        // Preserve collision rules, enemy immunity, and non-sword damage.
+        if (org->kind == ENEMY && tgt->kind == PLAYER_ITEM &&
+            (tgt->id == PLAYER_ITEM_SWORD || tgt->id == PLAYER_ITEM_DASH_SWORD) &&
+            Port_Config_GetAssistSword()) {
+            damage *= 2;
+        }
+#endif
         health = org->health - damage;
         if (org->kind == ENEMY) {
             if (((Enemy*)org)->enemyFlags & EM_FLAG_BOSS)

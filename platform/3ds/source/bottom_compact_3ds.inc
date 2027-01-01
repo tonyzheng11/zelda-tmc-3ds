@@ -3303,9 +3303,9 @@ static void Compact_PaintAssist(const SSurf* s, TargetList* tl) {
     CBackdrop(s, 0, top, s->w, bottom);
     CTextCentered(s, s->w / 2, top + 8, CC_ACCENT, "PRINCESS AMELIA - ASSIST");
     static const char* const labels[] = { "INFINITE FAIRY", "BOMBS +1 / 10S", "ARROWS +1 / 10S",
-                                         "TIMED EVENTS X2", "ROLL +25%" };
-    const bool enabled[] = { Port_Config_GetAssistFairy(), Port_Config_GetAssistBombs(), Port_Config_GetAssistArrows(), Port_Config_GetAssistTimed(), Port_Config_GetAssistRoll() };
-    for (int i = 0; i < 5; ++i) {
+                                         "TIMED EVENTS X2", "ROLL +25%", "SWORD DAMAGE X2" };
+    const bool enabled[] = { Port_Config_GetAssistFairy(), Port_Config_GetAssistBombs(), Port_Config_GetAssistArrows(), Port_Config_GetAssistTimed(), Port_Config_GetAssistRoll(), Port_Config_GetAssistSword() };
+    for (int i = 0; i < 6; ++i) {
         int32_t x, w;
         CColumn(s->w, 2, i % 2, 1, &x, &w);
         CCell(s, tl, x, top + 26 + (i / 2) * (CC_CELL_H + CC_GAP), w, CC_CELL_H, labels[i],
@@ -3322,6 +3322,7 @@ static void Compact_AssistCommand(int cmd) {
         case 2: Port_Config_SetAssistArrows(!Port_Config_GetAssistArrows()); break;
         case 3: Port_Config_SetAssistTimed(!Port_Config_GetAssistTimed()); break;
         case 4: Port_Config_SetAssistRoll(!Port_Config_GetAssistRoll()); break;
+        case 5: Port_Config_SetAssistSword(!Port_Config_GetAssistSword()); break;
         default: break;
     }
 }

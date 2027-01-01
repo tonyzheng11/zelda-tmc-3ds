@@ -23,6 +23,8 @@ bool Port_Config_GetAssistTimed(void);
 void Port_Config_SetAssistTimed(bool on);
 bool Port_Config_GetAssistRoll(void);
 void Port_Config_SetAssistRoll(bool on);
+bool Port_Config_GetAssistSword(void);
+void Port_Config_SetAssistSword(bool on);
 u64 Port_Assist_NowMs(void);
 #endif
 

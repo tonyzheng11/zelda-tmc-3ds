@@ -80,6 +80,7 @@ static _Atomic bool sAssistBombs = true;
 static _Atomic bool sAssistArrows = true;
 static _Atomic bool sAssistTimed = true;
 static _Atomic bool sAssistRoll = true;
+static _Atomic bool sAssistSword = true;
 static bool sConfigLoaded;
 static char sConfigPath[256] = "tmc3ds.ini";
 /* Lets a console session A/B the PICA200 renderer against the software
@@ -248,6 +249,7 @@ static size_t FormatConfig(char* out, size_t cap) {
     APPEND("assist_arrows=%u\n", sAssistArrows ? 1u : 0u);
     APPEND("assist_timed=%u\n", sAssistTimed ? 1u : 0u);
     APPEND("assist_roll=%u\n", sAssistRoll ? 1u : 0u);
+    APPEND("assist_sword=%u\n", sAssistSword ? 1u : 0u);
     APPEND("turbo_mode=%d\n", (int)sTurboMode);
     APPEND("zl_zr_tabs=%u\n", sZTabs ? 1u : 0u);
 
@@ -527,6 +529,7 @@ void Port_Config_Load(const char* path) {
             else if (strcmp(key, "assist_arrows") == 0) sAssistArrows = ParseBool(value);
             else if (strcmp(key, "assist_timed") == 0) sAssistTimed = ParseBool(value);
             else if (strcmp(key, "assist_roll") == 0) sAssistRoll = ParseBool(value);
+            else if (strcmp(key, "assist_sword") == 0) sAssistSword = ParseBool(value);
             else if (strcmp(key, "zl_zr_tabs") == 0) sZTabs = ParseBool(value);
             else if (strcmp(key, "turbo_mode") == 0) sTurboMode = Port_TurboMode_Clamp((int)strtol(value, NULL, 10));
 #if TMC3DS_DEBUG_TOOLS
@@ -1005,6 +1008,8 @@ bool Port_Config_GetAssistTimed(void) { return sAssistTimed; }
 void Port_Config_SetAssistTimed(bool on) { sAssistTimed = on; SaveConfig(); }
 bool Port_Config_GetAssistRoll(void) { return sAssistRoll; }
 void Port_Config_SetAssistRoll(bool on) { sAssistRoll = on; SaveConfig(); }
+bool Port_Config_GetAssistSword(void) { return sAssistSword; }
+void Port_Config_SetAssistSword(bool on) { sAssistSword = on; SaveConfig(); }
 
 u64 Port_Assist_NowMs(void) {
     u64 ticks = Platform3DS_SystemTick();

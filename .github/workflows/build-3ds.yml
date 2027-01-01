@@ -19,7 +19,7 @@ jobs:
     name: Princess Amelia TMC CIA
     runs-on: ubuntu-latest
     env:
-      TMC3DS_VERSION: 0.5.2-r3
+      TMC3DS_VERSION: 0.5.2-r4
     container:
       image: devkitpro/devkitarm:20260610
 
