@@ -2500,9 +2500,13 @@ static int SettingsPageRows(int page, uint8_t* out) {
 #ifndef TMC_3DS
         out[n++] = SS_SET_FLOOR_RETURN;
 #endif
+#ifndef TMC_3DS
         out[n++] = SS_SET_VOLUME;
+#endif
         out[n++] = SS_SET_AUTOSAVE;
+#ifndef TMC_3DS
         out[n++] = SS_SET_HOLD_ADVANCE;
+#endif
     }
 #ifdef TMC_3DS
     else if (page == SS_SETTINGS_RANDOMIZER) {

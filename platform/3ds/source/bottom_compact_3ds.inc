@@ -1137,9 +1137,6 @@ static uint32_t CompactSettingValue(int setting, char* out, int cap) {
             return CC_TEXT;
         case SS_SET_TURBO:
             return CC_WARN;
-        case SS_SET_VOLUME:
-            snprintf(out + strlen(out), (size_t)cap - strlen(out), "%%");
-            return on ? CC_GOOD : CC_DIM;
         case SS_SET_TOP_HUD:
             return on ? CC_GOOD : CC_WARN;
         case SS_SET_FRAMES:
@@ -1232,9 +1229,9 @@ static void COptTitle(const SSurf* s, int32_t y, const char* title) {
 enum {
     OPT_TITLE_H = 12,
     OPT_ROW_H = CC_CELL_H + CC_GAP,
-    OPT_FOOTER_H = 2 * 10 + 6,
-    /* top margin + 4 group titles + 7 rows of cells + the footer + bottom margin */
-    OPT_TOTAL_H = 2 + 4 * OPT_TITLE_H + 7 * OPT_ROW_H + OPT_FOOTER_H + CC_MARGIN,
+    OPT_FOOTER_H = 2 * 10 + 2,
+    /* Original 3DS: 2 Screen + 1 Game + 1 Interface + 1 System rows. */
+    OPT_TOTAL_H = 2 + 4 * OPT_TITLE_H + 5 * OPT_ROW_H + OPT_FOOTER_H + CC_MARGIN,
 };
 static float sOptScroll;
 
@@ -1252,7 +1249,10 @@ static void Compact_PaintOptions(const SSurf* s, TargetList* tl) {
     SSurf v = *s;
     v.px = s->px + (size_t)top * (size_t)s->stride;
     v.h = bottom - top;
-    const float maxScroll = (float)(OPT_TOTAL_H - v.h) > 0.0f ? (float)(OPT_TOTAL_H - v.h) : 0.0f;
+    /* New 3DS keeps its extra ZL/ZR setting on a second Interface row. */
+    const bool new3ds = Platform3DS_IsNew3DS();
+    const int32_t totalH = OPT_TOTAL_H + (new3ds ? OPT_ROW_H : 0);
+    const float maxScroll = totalH > v.h ? (float)(totalH - v.h) : 0.0f;
     CScrollUpdate(&sOptScroll, maxScroll);
     SSurf body = v;
     body.w = v.w - (maxScroll > 0.0f ? CC_SB_GUTTER : 0);
@@ -1278,20 +1278,16 @@ static void Compact_PaintOptions(const SSurf* s, TargetList* tl) {
               grade.mode != PORT_COLOUR_OFF ? CC_GOOD : CC_DIM, SS_ACT_SETTINGS_PAGE, SS_SETTINGS_COLOURS);
     }
     CSettingCellAt(t, tl, y, 1, 1, "FRAME", SS_SET_GBA_FRAME);
-    CSettingCellAt(t, tl, y, 2, 2, "NEIGHBOURS", SS_SET_NEIGHBOURS);
-    y += OPT_ROW_H;
-    CSettingCellAt(t, tl, y, 0, 1, "3D WORLD", SS_SET_STEREO_WORLD);
+    CSettingCellAt(t, tl, y, 2, 1, "NEIGHBORS", SS_SET_NEIGHBOURS);
+    CSettingCellAt(t, tl, y, 3, 1, "3D WORLD", SS_SET_STEREO_WORLD);
     y += OPT_ROW_H;
 
     COptTitle(t, y, "GAME");
     y += OPT_TITLE_H;
     CSettingCellAt(t, tl, y, 0, 1, "TURBO", SS_SET_TURBO);
-    CSettingCellAt(t, tl, y, 1, 2, "TURBO BUTTON", SS_SET_TURBO_BUTTON);
-    CSettingCellAt(t, tl, y, 3, 1, "TURBO MODE", SS_SET_TURBO_MODE);
-    y += OPT_ROW_H;
-    CSettingCellAt(t, tl, y, 0, 1, "VOLUME", SS_SET_VOLUME);
-    CSettingCellAt(t, tl, y, 1, 1, "AUTOSAVE", SS_SET_AUTOSAVE);
-    CSettingCellAt(t, tl, y, 2, 2, "HOLD TEXT", SS_SET_HOLD_ADVANCE);
+    CSettingCellAt(t, tl, y, 1, 1, "BUTTON", SS_SET_TURBO_BUTTON);
+    CSettingCellAt(t, tl, y, 2, 1, "TURBO MODE", SS_SET_TURBO_MODE);
+    CSettingCellAt(t, tl, y, 3, 1, "AUTOSAVE", SS_SET_AUTOSAVE);
     y += OPT_ROW_H;
 
     /* The map's switches (MAP FOLLOW) are chips on the map itself. */
@@ -1305,8 +1301,12 @@ static void Compact_PaintOptions(const SSurf* s, TargetList* tl) {
         CCell(t, tl, x, y, w, CC_CELL_H, "TABS", sCcTabsBottom ? "BOTTOM" : "TOP", CC_TEXT, SS_ACT_TABS, 0);
     }
     CSettingCellAt(t, tl, y, 2, 1, "SHOW FPS", SS_SET_SHOW_FPS);
-    if (Platform3DS_IsNew3DS()) CSettingCellAt(t, tl, y, 3, 1, "ZL / ZR", SS_SET_Z_TABS);
+    CSettingCellAt(t, tl, y, 3, 1, "HOLD TEXT", SS_SET_HOLD_ADVANCE);
     y += OPT_ROW_H;
+    if (new3ds) {
+        CSettingCellAt(t, tl, y, 0, 1, "ZL / ZR", SS_SET_Z_TABS);
+        y += OPT_ROW_H;
+    }
 
     COptTitle(t, y, "SYSTEM");
     y += OPT_TITLE_H;
@@ -1321,7 +1321,7 @@ static void Compact_PaintOptions(const SSurf* s, TargetList* tl) {
     snprintf(line, sizeof(line), "V%s%s", TMC_PORT_VERSION_LABEL, TMC3DS_DEBUG_TOOLS ? "  - DEBUG BUILD" : "");
     CTextCentered(t, t->w / 2, y + 10, TMC3DS_DEBUG_TOOLS ? CC_WARN : CC_DIM, line);
 
-    CScrollBar(&v, top, sOptScroll, maxScroll, OPT_TOTAL_H);
+    CScrollBar(&v, top, sOptScroll, maxScroll, totalH);
     CScrollTargets(tl, firstTarget, top, bottom);
 }
 

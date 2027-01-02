@@ -67,7 +67,6 @@ static _Atomic Port3DSDisplayStyle sDisplayStyle = CONFIG_3DS_DEFAULT_DISPLAY;
  * separate and leave this desktop-only overlay disabled. */
 static bool sPortSettings = false;
 static bool sVsync = true;
-static _Atomic float sVolume = 1.0f;
 static _Atomic int sBackdrop;
 static _Atomic unsigned sTurboMultiplier = 5;
 /* OPTIONS -> GAME -> TURBO BUTTON: 0 OFF, 1 X, 2 Y (port_turbo_button.h). The
@@ -240,7 +239,7 @@ static size_t FormatConfig(char* out, size_t cap) {
     APPEND("auto_update=%u\n", sAutoUpdate ? 1u : 0u);
     APPEND("web_guide=%u\n", sWebGuide ? 1u : 0u);
     APPEND("display_style=%s\n", ConfigValues3DS_DisplayName(sDisplayStyle));
-    APPEND("master_volume=%.2f\n", (double)sVolume);
+    APPEND("master_volume=1.00\n");
     APPEND("panel_backdrop=%d\n", sBackdrop);
     APPEND("turbo_multiplier=%u\n", sTurboMultiplier);
     APPEND("turbo_button=%d\n", (int)sTurboButton);
@@ -520,7 +519,6 @@ void Port_Config_Load(const char* path) {
             } else if (strcmp(key, "display_style") == 0) {
                 sDisplayStyle = ConfigValues3DS_ParseDisplay(value);
             }
-            else if (strcmp(key, "master_volume") == 0) sVolume = strtof(value, NULL);
             else if (strcmp(key, "panel_backdrop") == 0) sBackdrop = (int)strtol(value, NULL, 10);
             else if (strcmp(key, "turbo_multiplier") == 0) sTurboMultiplier = (unsigned)strtoul(value, NULL, 10);
             else if (strcmp(key, "turbo_button") == 0) sTurboButton = Port_TurboButton_Clamp((int)strtol(value, NULL, 10));
@@ -574,8 +572,6 @@ void Port_Config_Load(const char* path) {
         Port_ColourGrade_Set(&grade);
     }
 
-    if (sVolume < 0.0f) sVolume = 0.0f;
-    if (sVolume > 1.0f) sVolume = 1.0f;
     if (sBackdrop < 0 || sBackdrop > 6) sBackdrop = 0;
     if (sTurboMultiplier < 2 || sTurboMultiplier > 5) sTurboMultiplier = 5;
     Platform3DS_SetTurboMultiplier(sTurboMultiplier);
@@ -929,11 +925,9 @@ float Port_Config_GetLcdPersistenceRho(void) { return 0.0f; }
 void Port_Config_SetLcdPersistenceRho(float v) { (void)v; }
 bool Port_Config_GetHoldToAdvanceText(void) { return sHoldText; }
 void Port_Config_SetHoldToAdvanceText(bool on) { sHoldText = on; SaveConfig(); }
-float Port_Config_GetMasterVolume(void) { return sVolume; }
-void Port_Config_SetMasterVolume(float v) {
-    sVolume = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
-    SaveConfig();
-}
+/* Princess Amelia: always use full in-game volume (hardware slider still works). */
+float Port_Config_GetMasterVolume(void) { return 1.0f; }
+void Port_Config_SetMasterVolume(float v) { (void)v; }
 const char* Port_Config_GetShaderPreset(void) { return ""; }
 void Port_Config_SetShaderPreset(const char* path) { (void)path; }
 int Port_Config_HasRebornMask(void) { return 0; }

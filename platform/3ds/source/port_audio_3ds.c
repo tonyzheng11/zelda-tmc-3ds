@@ -319,7 +319,8 @@ float Port_Audio_GetWidth(void) { return 1.0f; }
 void Port_Audio_SetReverbLevel(int level) { Port_M4A_Backend_SetReverbLevel(level); }
 int Port_Audio_GetReverbLevel(void) { return Port_M4A_Backend_GetReverbLevel(); }
 void Port_Audio_SetMasterVolume(float volume) {
-    sVolume = fmaxf(0.0f, fminf(1.0f, volume));
+    (void)volume;
+    sVolume = 1.0f;
     Port_M4A_Backend_SetMasterVolume(sVolume);
 }
 float Port_Audio_GetMasterVolume(void) { return sVolume; }
